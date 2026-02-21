@@ -1,0 +1,43 @@
+# Tasks - Simulador de Crédito
+
+- [x] Setup Infrastructure <!-- id: 0 -->
+    - [x] Create `index.html` with Vue 3 and Tailwind CDN <!-- id: 1 -->
+    - [x] Setup basic layout (Header, Scenario A vs B columns) <!-- id: 2 -->
+    - [x] Initialize Vue app <!-- id: 3 -->
+- [x] Implement Core Logic <!-- id: 4 -->
+    - [x] Implement `CreditEngine` with amortization and grace period logic <!-- id: 6 -->
+    - [x] Implement `IRR` calculation (Newton-Raphson) <!-- id: 7 -->
+    - [x] Implement Cost management (Item/Type/Recurrence) <!-- id: 8 -->
+- [x] Implement UI/UX details <!-- id: 5 -->
+    - [x] Update HTML with all Spec inputs (Grace Period, Costs selects) <!-- id: 9 -->
+    - [x] Create "Calculate Comparative" button and connect to logic <!-- id: 12 -->
+    - [x] Render Comparative Table below inputs <!-- id: 10 -->
+    - [x] Expand Inputs to Spec 4.x (Modalidade, Datas, Breakdown Taxas, Freq. Amortização) <!-- id: 13 -->
+    - [x] Update Engine for Rate Breakdown and Amortization Freq logic <!-- id: 14 -->
+    - [x] Update Results Table with new fields <!-- id: 15 -->
+    - [x] Add Warning UI for unsupported frequencies <!-- id: 16 -->
+- [x] Refinement & Corrections <!-- id: 17 -->
+    - [x] Fix Avg Payment Calculation <!-- id: 18 -->
+    - [x] Add Maturity Date to Results <!-- id: 19 -->
+    - [x] Add Frequencies to Results <!-- id: 20 -->
+    - [x] Implement Frequency Auto-Correction Logic <!-- id: 21 -->
+    - [x] Update Testing Defaults <!-- id: 22 -->
+    - [x] Fix Total Interest Calculation (Incurred vs Paid) <!-- id: 23 -->
+- [x] Advanced Results & UX <!-- id: 24 -->
+    - [x] Update `CreditEngine.calculate` to expose costs per period <!-- id: 25 -->
+    - [x] Implement Result Tabs (Summary, Schedule A, Schedule B) <!-- id: 26 -->
+    - [x] Add Period Filters (Start/End t) for Schedules <!-- id: 27 -->
+    - [x] Implement CSV Export for filtered schedules <!-- id: 28 -->
+- [x] Bugfixes & UX Enhancements (Balloon/Tooltips) <!-- id: 29 -->
+    - [x] Fix `BALLOON` + `MATURITY` final balance bug in last period <!-- id: 30 -->
+    - [x] Fix/Enhance Payment Averages in Summary Table <!-- id: 31 -->
+    - [x] Add Interactive Info Tooltips to schedule table headers <!-- id: 32 -->
+- [x] Period Filter UX & Period Summary Panel <!-- id: 33 -->
+    - [x] Decouple filter inputs from actual reactive filtering (Draft vs Applied) <!-- id: 34 -->
+    - [x] Create Apply and Clear filter controls <!-- id: 35 -->
+    - [x] Compute `filteredSchedule` and apply to views <!-- id: 36 -->
+    - [x] Create responsive Summary Panel (Cards) above schedule for the applied period <!-- id: 37 -->
+- [x] Summary Panel Layout Refinement <!-- id: 38 -->
+    - [x] Switch to neutral layout with accent line based on active tab <!-- id: 39 -->
+    - [x] Implement 12-column grid layout mimicking the data table columns exactly <!-- id: 40 -->
+    - [x] Setup `scheduleSummaryByColumns` to extract correct S. Inicial/S. Final periods <!-- id: 41 -->

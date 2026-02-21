@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Crédito A vs B</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-blue-900 text-white p-6 shadow-md">
+            <h1 class="text-3xl font-bold text-center">Simulador de Crédito A vs B</h1>
+            <p class="text-center text-blue-200 mt-2 text-sm">Comparativo de Operações de Crédito (v1.0)</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto p-4 md:p-8 space-y-8">
+            
+            <!-- Inputs Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Cenário A -->
+                <div class="bg-white rounded-xl shadow-lg border-t-8 border-blue-600 overflow-hidden relative">
+                    <div class="bg-blue-50 p-4 border-b border-blue-100 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-blue-800">Cenário A</h2>
+                        <span class="text-xs bg-blue-200 text-blue-800 py-1 px-2 rounded font-bold">Base</span>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <!-- 4.1 Parâmetros Básicos -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Parâmetros do Contrato (4.1)</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Modalidade</label>
+                                    <input type="text" v-model="scenarioA.modality" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Ex: Capital de Giro">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Indexador</label>
+                                    <input type="text" v-model="scenarioA.indexer" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="Ex: CDI">
+                                </div>
+                                
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Valor Líquido (R$)</label>
+                                    <input type="number" v-model.number="scenarioA.loanAmount" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="0,00">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Prazo (meses)</label>
+                                    <input type="number" v-model.number="scenarioA.term" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Taxas -->
+                            <div class="bg-gray-50 p-3 rounded border border-gray-200 grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Taxa Ref. (% a.m.)</label>
+                                    <input type="number" step="0.0001" v-model.number="scenarioA.interestRateRef" class="w-full text-sm rounded border-gray-300 p-1 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Spread (% a.m.)</label>
+                                    <input type="number" step="0.0001" v-model.number="scenarioA.interestRateSpread" class="w-full text-sm rounded border-gray-300 p-1 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-blue-700 uppercase mb-1">Taxa Total (% a.m.)</label>
+                                    <div class="w-full text-sm font-bold text-blue-800 p-1 bg-blue-100 rounded text-center border border-blue-200">
+                                        {{ ((scenarioA.interestRateRef || 0) + (scenarioA.interestRateSpread || 0)).toFixed(4) }}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4.2 Datas -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Datas (4.2 - Informativo)</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Contratação</label>
+                                    <input type="date" v-model="scenarioA.dateContract" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">1ª Parcela</label>
+                                    <input type="date" v-model="scenarioA.dateFirstPayment" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vencimento</label>
+                                    <input type="date" v-model="scenarioA.dateMaturity" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4.4 Forma de Pagamento & Carência -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Pagamento & Carência (4.3 / 4.4)</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Forma de Pagamento</label>
+                                    <select v-model="scenarioA.amortizationSystem" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 bg-white">
+                                        <option value="PRICE">PRICE</option>
+                                        <option value="SAC">SAC</option>
+                                        <option value="BALLOON">No Vencimento (Balloon)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                     <!-- Placeholder for spacing -->
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 bg-gray-50 p-2 rounded border border-gray-200">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Amort. Principal</label>
+                                    <select v-model="scenarioA.freqPrincipal" class="w-full text-xs rounded border-gray-300 p-1 border bg-white">
+                                        <option value="MONTHLY">Mensal</option>
+                                        <option value="QUARTERLY">Trimestral (Aviso V1)</option>
+                                        <option value="SEMIANNUAL">Semestral (Aviso V1)</option>
+                                        <option value="MATURITY">No Vencimento</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Amort. Juros</label>
+                                    <select v-model="scenarioA.freqInterest" class="w-full text-xs rounded border-gray-300 p-1 border bg-white">
+                                        <option value="MONTHLY">Mensal</option>
+                                        <option value="QUARTERLY">Trimestral (Aviso V1)</option>
+                                        <option value="SEMIANNUAL">Semestral (Aviso V1)</option>
+                                        <option value="MATURITY">No Vencimento</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2 text-[10px] text-orange-600 bg-orange-50 p-1 rounded" v-if="hasFrequencyWarning(scenarioA)">
+                                    ⚠️ V1 suporta apenas Mensal ou No Vencimento (Balloon). Outras frequências ajustadas p/ Mensal.
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Carência (meses)</label>
+                                    <input type="number" v-model.number="scenarioA.gracePeriod" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 outline-none" placeholder="0">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Juros na Carência</label>
+                                    <select v-model="scenarioA.gracePeriodInterest" class="w-full text-xs rounded border-gray-300 p-2 border focus:ring-1 focus:ring-blue-500 bg-white">
+                                        <option value="PAID">Pago Mensalmente (Sim)</option>
+                                        <option value="ACCUMULATED">Acumula na 1ª Parc. (Não)</option>
+                                        <option value="CAPITALIZED">Capitaliza no Saldo (Não)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custos -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Custos e Tarifas</h3>
+                            
+                            <div v-for="(cost, idx) in scenarioA.costs" :key="idx" class="bg-gray-50 p-2 rounded border border-gray-200">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-bold text-xs text-blue-900">{{ cost.name }}</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="checkbox" v-model="cost.includeInCET" :id="'cetA-'+idx" class="rounded text-blue-600 focus:ring-blue-500 h-3 w-3">
+                                        <label :for="'cetA-'+idx" class="text-[10px] text-gray-600">Entra no CET</label>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Valor</label>
+                                        <input type="number" v-model.number="cost.value" class="w-full text-xs rounded border-gray-300 p-1 border" placeholder="0.00">
+                                    </div>
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Tipo</label>
+                                        <select v-model="cost.type" @change="validateCost(cost)" class="w-full text-[10px] rounded border-gray-300 p-1 border bg-white">
+                                            <option value="FINANCED">Financiado</option>
+                                            <option value="DISCOUNTED">Descontado</option>
+                                            <option value="UPFRONT">À Parte</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Recorrência</label>
+                                        <select v-model="cost.recurrence" :disabled="cost.type !== 'UPFRONT'" class="w-full text-[10px] rounded border-gray-300 p-1 border bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            <option value="ONCE">À Vista</option>
+                                            <option value="MONTHLY">Mensal</option>
+                                            <option value="ANNUAL">Anual</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Cenário B -->
+                <div class="bg-white rounded-xl shadow-lg border-t-8 border-green-600 overflow-hidden relative">
+                    <div class="bg-green-50 p-4 border-b border-green-100 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-green-800">Cenário B</h2>
+                        <span class="text-xs bg-green-200 text-green-800 py-1 px-2 rounded font-bold">Alternativa</span>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <!-- 4.1 Parâmetros Básicos -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Parâmetros do Contrato (4.1)</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Modalidade</label>
+                                    <input type="text" v-model="scenarioB.modality" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="Ex: Capital de Giro">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Indexador</label>
+                                    <input type="text" v-model="scenarioB.indexer" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="Ex: CDI">
+                                </div>
+                                
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Valor Líquido (R$)</label>
+                                    <input type="number" v-model.number="scenarioB.loanAmount" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="0,00">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Prazo (meses)</label>
+                                    <input type="number" v-model.number="scenarioB.term" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Taxas -->
+                            <div class="bg-gray-50 p-3 rounded border border-gray-200 grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Taxa Ref. (% a.m.)</label>
+                                    <input type="number" step="0.0001" v-model.number="scenarioB.interestRateRef" class="w-full text-sm rounded border-gray-300 p-1 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Spread (% a.m.)</label>
+                                    <input type="number" step="0.0001" v-model.number="scenarioB.interestRateSpread" class="w-full text-sm rounded border-gray-300 p-1 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-green-700 uppercase mb-1">Taxa Total (% a.m.)</label>
+                                    <div class="w-full text-sm font-bold text-green-800 p-1 bg-green-100 rounded text-center border border-green-200">
+                                        {{ ((scenarioB.interestRateRef || 0) + (scenarioB.interestRateSpread || 0)).toFixed(4) }}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4.2 Datas -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Datas (4.2 - Informativo)</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Contratação</label>
+                                    <input type="date" v-model="scenarioB.dateContract" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">1ª Parcela</label>
+                                    <input type="date" v-model="scenarioB.dateFirstPayment" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vencimento</label>
+                                    <input type="date" v-model="scenarioB.dateMaturity" class="w-full text-xs rounded border-gray-300 p-1 border focus:ring-1 focus:ring-green-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4.4 Forma de Pagamento & Carência -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Pagamento & Carência (4.3 / 4.4)</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Forma de Pagamento</label>
+                                    <select v-model="scenarioB.amortizationSystem" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 bg-white">
+                                        <option value="PRICE">PRICE</option>
+                                        <option value="SAC">SAC</option>
+                                        <option value="BALLOON">No Vencimento (Balloon)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <!-- Placeholder -->
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 bg-gray-50 p-2 rounded border border-gray-200">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Amort. Principal</label>
+                                    <select v-model="scenarioB.freqPrincipal" class="w-full text-xs rounded border-gray-300 p-1 border bg-white">
+                                        <option value="MONTHLY">Mensal</option>
+                                        <option value="QUARTERLY">Trimestral (Aviso V1)</option>
+                                        <option value="SEMIANNUAL">Semestral (Aviso V1)</option>
+                                        <option value="MATURITY">No Vencimento</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Amort. Juros</label>
+                                    <select v-model="scenarioB.freqInterest" class="w-full text-xs rounded border-gray-300 p-1 border bg-white">
+                                        <option value="MONTHLY">Mensal</option>
+                                        <option value="QUARTERLY">Trimestral (Aviso V1)</option>
+                                        <option value="SEMIANNUAL">Semestral (Aviso V1)</option>
+                                        <option value="MATURITY">No Vencimento</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2 text-[10px] text-orange-600 bg-orange-50 p-1 rounded" v-if="hasFrequencyWarning(scenarioB)">
+                                    ⚠️ V1 suporta apenas Mensal ou No Vencimento (Balloon). Outras frequências ajustadas p/ Mensal.
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Carência (meses)</label>
+                                    <input type="number" v-model.number="scenarioB.gracePeriod" class="w-full text-sm rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 outline-none" placeholder="0">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Juros na Carência</label>
+                                    <select v-model="scenarioB.gracePeriodInterest" class="w-full text-xs rounded border-gray-300 p-2 border focus:ring-1 focus:ring-green-500 bg-white">
+                                        <option value="PAID">Pago Mensalmente (Sim)</option>
+                                        <option value="ACCUMULATED">Acumula na 1ª Parc. (Não)</option>
+                                        <option value="CAPITALIZED">Capitaliza no Saldo (Não)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custos -->
+                        <div class="space-y-4">
+                            <h3 class="font-semibold text-gray-700 border-b pb-1 text-sm uppercase tracking-wider">Custos e Tarifas</h3>
+                            
+                            <div v-for="(cost, idx) in scenarioB.costs" :key="idx" class="bg-gray-50 p-2 rounded border border-gray-200">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-bold text-xs text-green-900">{{ cost.name }}</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="checkbox" v-model="cost.includeInCET" :id="'cetB-'+idx" class="rounded text-green-600 focus:ring-green-500 h-3 w-3">
+                                        <label :for="'cetB-'+idx" class="text-[10px] text-gray-600">Entra no CET</label>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Valor</label>
+                                        <input type="number" v-model.number="cost.value" class="w-full text-xs rounded border-gray-300 p-1 border" placeholder="0.00">
+                                    </div>
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Tipo</label>
+                                        <select v-model="cost.type" @change="validateCost(cost)" class="w-full text-[10px] rounded border-gray-300 p-1 border bg-white">
+                                            <option value="FINANCED">Financiado</option>
+                                            <option value="DISCOUNTED">Descontado</option>
+                                            <option value="UPFRONT">À Parte</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-1">
+                                        <label class="block text-[9px] text-gray-500 uppercase">Recorrência</label>
+                                        <select v-model="cost.recurrence" :disabled="cost.type !== 'UPFRONT'" class="w-full text-[10px] rounded border-gray-300 p-1 border bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            <option value="ONCE">À Vista</option>
+                                            <option value="MONTHLY">Mensal</option>
+                                            <option value="ANNUAL">Anual</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Action Button -->
+            <div class="flex justify-center pt-4">
+                <button 
+                    @click="calculateAll"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-12 rounded-full shadow-xl transform transition hover:-translate-y-1 text-lg flex items-center space-x-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span>CALCULAR COMPARATIVO</span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div v-if="hasResults" class="bg-white rounded-xl shadow-2xl overflow-hidden mt-8" id="results">
+                
+                <!-- Tab Bar -->
+                <div class="bg-gray-800 text-white flex border-b border-gray-700">
+                    <button 
+                        @click="activeTab = 'summary'"
+                        :class="['px-6 py-4 font-bold uppercase tracking-wider text-sm transition font-sans', activeTab === 'summary' ? 'bg-indigo-600 border-b-4 border-indigo-400' : 'hover:bg-gray-700']"
+                    >
+                        Resumo
+                    </button>
+                    <button 
+                        @click="activeTab = 'scheduleA'"
+                        :class="['px-6 py-4 font-bold uppercase tracking-wider text-sm transition font-sans', activeTab === 'scheduleA' ? 'bg-blue-600 border-b-4 border-blue-400' : 'hover:bg-gray-700']"
+                    >
+                        Cronograma A
+                    </button>
+                    <button 
+                        @click="activeTab = 'scheduleB'"
+                        :class="['px-6 py-4 font-bold uppercase tracking-wider text-sm transition font-sans', activeTab === 'scheduleB' ? 'bg-green-600 border-b-4 border-green-400' : 'hover:bg-gray-700']"
+                    >
+                        Cronograma B
+                    </button>
+                </div>
+
+                <!-- Tab Content: Summary -->
+                <div v-if="activeTab === 'summary'" class="animate-fadeIn">
+                    <div class="bg-gray-100 p-4 border-b">
+                        <h3 class="text-lg font-bold text-gray-700 uppercase tracking-wide">Tabela Comparativa Final</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 border-b border-gray-200">
+                                    <th class="p-4 font-semibold text-gray-600 w-1/3">Indicador</th>
+                                    <th class="p-4 font-bold text-blue-700 w-1/3 border-l text-center bg-blue-50">Cenário A</th>
+                                    <th class="p-4 font-bold text-green-700 w-1/3 border-l text-center bg-green-50">Cenário B</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- Parâmetros da Comparação -->
+                                <tr class="bg-gray-50/50">
+                                    <td class="p-2 text-xs font-bold text-gray-500 uppercase tracking-widest pl-6 bg-gray-100" colspan="3">Parâmetros</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Modalidade</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioA.modality || '-' }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioB.modality || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Indexador</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioA.indexer || '-' }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioB.indexer || '-' }}</td>
+                                </tr>
+                                 <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Valor Líquido (VL)</td>
+                                    <td class="p-3 text-sm text-center border-l font-medium">{{ formatCurrency(scenarioA.loanAmount) }}</td>
+                                    <td class="p-3 text-sm text-center border-l font-medium">{{ formatCurrency(scenarioB.loanAmount) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Valor Contratado (P0)</td>
+                                    <td class="p-3 text-sm text-center border-l text-gray-500">{{ formatCurrency(resultA?.summary.financedAmount) }}</td>
+                                    <td class="p-3 text-sm text-center border-l text-gray-500">{{ formatCurrency(resultB?.summary.financedAmount) }}</td>
+                                </tr>
+                                
+                                <!-- Taxas Detalhadas -->
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Taxa de Referência</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatRate(resultA?.summary.rateRefMonth) }} a.m. <br> <span class="text-xs text-gray-400">({{ formatRate(resultA?.summary.rateRefYear) }} a.a.)</span></td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatRate(resultB?.summary.rateRefMonth) }} a.m. <br> <span class="text-xs text-gray-400">({{ formatRate(resultB?.summary.rateRefYear) }} a.a.)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Spread</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatRate(resultA?.summary.rateSpreadMonth) }} a.m. <br> <span class="text-xs text-gray-400">({{ formatRate(resultA?.summary.rateSpreadYear) }} a.a.)</span></td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatRate(resultB?.summary.rateSpreadMonth) }} a.m. <br> <span class="text-xs text-gray-400">({{ formatRate(resultB?.summary.rateSpreadYear) }} a.a.)</span></td>
+                                </tr>
+                                <tr class="bg-blue-50/20">
+                                    <td class="p-3 text-sm text-gray-800 font-medium pl-6">Taxa Total Contrato</td>
+                                    <td class="p-3 text-sm text-center border-l font-medium text-blue-900">{{ formatRate(resultA?.summary.rateTotalMonth) }} a.m. <br> <span class="text-xs text-gray-500">({{ formatRate(resultA?.summary.rateTotalYear) }} a.a.)</span></td>
+                                    <td class="p-3 text-sm text-center border-l font-medium text-green-900">{{ formatRate(resultB?.summary.rateTotalMonth) }} a.m. <br> <span class="text-xs text-gray-500">({{ formatRate(resultB?.summary.rateTotalYear) }} a.a.)</span></td>
+                                </tr>
+
+                                <!-- Prazos, Frequência e Datas -->
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Prazo (meses)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioA.term }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ scenarioB.term }}</td>
+                                </tr>
+                                 <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Contratação (Data)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatDate(scenarioA.dateContract) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatDate(scenarioB.dateContract) }}</td>
+                                </tr>
+                                 <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Vencimento (Data)</td>
+                                    <td class="p-3 text-sm text-center border-l text-gray-800">{{ formatDate(scenarioA.dateMaturity) }}</td>
+                                    <td class="p-3 text-sm text-center border-l text-gray-800">{{ formatDate(scenarioB.dateMaturity) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Amortização Principal</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ mapFreq(scenarioA.freqPrincipal) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ mapFreq(scenarioB.freqPrincipal) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Amortização Juros</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ mapFreq(scenarioA.freqInterest) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ mapFreq(scenarioB.freqInterest) }}</td>
+                                </tr>
+                                
+                                <!-- Resultados Financeiros -->
+                                <tr class="bg-gray-50/50">
+                                    <td class="p-2 text-xs font-bold text-gray-500 uppercase tracking-widest pl-6 bg-gray-100" colspan="3">Resultados Financeiros</td>
+                                </tr>
+
+                                <!-- CET (Highlighted) -->
+                                <tr class="bg-blue-50 border-t-2 border-blue-100">
+                                    <td class="p-4 text-blue-900 font-bold pl-6">CET Mensal</td>
+                                    <td class="p-4 text-center border-l text-blue-800 text-lg font-bold">{{ formatRate(resultA?.summary.cetMonthly) }}</td>
+                                    <td class="p-4 text-center border-l text-green-800 text-lg font-bold">{{ formatRate(resultB?.summary.cetMonthly) }}</td>
+                                </tr>
+                                <tr class="bg-white font-bold border-b border-gray-100">
+                                    <td class="p-3 text-gray-800 pl-6">CET Anual</td>
+                                    <td class="p-3 text-center border-l">{{ formatRate(resultA?.summary.cetAnnual) }}</td>
+                                    <td class="p-3 text-center border-l">{{ formatRate(resultB?.summary.cetAnnual) }}</td>
+                                </tr>
+
+                                <!-- Payments -->
+                                <tr class="hover:bg-gray-50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">1ª Parcela</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultA?.schedule.find(s => s.pagamento > 0)?.pagamento) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultB?.schedule.find(s => s.pagamento > 0)?.pagamento) }}</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Pagamento Médio (todos os meses)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultA?.summary.avgPayment) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultB?.summary.avgPayment) }}</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Parcela Média (meses com pagamento)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ resultA?.summary.avgPaymentNonZero > 0 ? formatCurrency(resultA?.summary.avgPaymentNonZero) : '-' }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ resultB?.summary.avgPaymentNonZero > 0 ? formatCurrency(resultB?.summary.avgPaymentNonZero) : '-' }}</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Juros Total (Incorridos)</td>
+                                    <td class="p-3 text-sm text-center border-l text-red-600">{{ formatCurrency(resultA?.summary.totalInterest) }}</td>
+                                    <td class="p-3 text-sm text-center border-l text-red-600">{{ formatCurrency(resultB?.summary.totalInterest) }}</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 text-xs text-gray-500">
+                                    <td class="p-2 pl-6">↳ Pagos em Caixa</td>
+                                    <td class="p-2 text-center border-l">{{ formatCurrency(resultA?.summary.totalInterestCashPaid) }}</td>
+                                    <td class="p-2 text-center border-l">{{ formatCurrency(resultB?.summary.totalInterestCashPaid) }}</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 font-semibold text-gray-900 border-t">
+                                    <td class="p-3 text-sm pl-6">Total a Pagar</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultA?.summary.totalPayment) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultB?.summary.totalPayment) }}</td>
+                                </tr>
+
+                                <!-- Economic Costs -->
+                                <tr class="bg-yellow-50 font-semibold border-t-2 border-yellow-200">
+                                    <td class="p-3 text-gray-800 pl-6">Custo Econômico Total (R$)</td>
+                                    <td class="p-3 text-center border-l">{{ formatCurrency(resultA?.summary.economicCost) }}</td>
+                                    <td class="p-3 text-center border-l">{{ formatCurrency(resultB?.summary.economicCost) }}</td>
+                                </tr>
+                                <tr class="bg-yellow-50/50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Custo Econ. Médio Mensal (R$)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultA?.summary.economicCost / scenarioA.term) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatCurrency(resultB?.summary.economicCost / scenarioB.term) }}</td>
+                                </tr>
+                                <tr class="bg-yellow-50/50">
+                                    <td class="p-3 text-sm text-gray-600 pl-6">Custo Econômico Total (%)</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatPercent(resultA?.summary.economicCost / scenarioA.loanAmount * 100) }}</td>
+                                    <td class="p-3 text-sm text-center border-l">{{ formatPercent(resultB?.summary.economicCost / scenarioB.loanAmount * 100) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Schedule A / B -->
+                <div v-if="activeTab.startsWith('schedule')" class="p-6 animate-fadeIn">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">
+                                Cronograma Detalhado - {{ activeTab === 'scheduleA' ? 'Cenário A' : 'Cenário B' }}
+                            </h3>
+                            <p class="text-sm text-gray-500">
+                                Seleção de Período (t = 0..{{ activeTab === 'scheduleA' ? scenarioA.term : scenarioB.term }})
+                            </p>
+                        </div>
+                        
+                        <div class="flex flex-wrap items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200 shadow-sm">
+                            <div v-show="activeTab === 'scheduleA'" class="flex items-center space-x-2">
+                                <label class="text-[10px] font-bold text-gray-500 uppercase">Início (t)</label>
+                                <input type="number" min="0" :max="scenarioA.term" v-model.number="draftFilterA.tStart" class="w-16 text-xs border rounded p-1">
+                            </div>
+                            <div v-show="activeTab === 'scheduleA'" class="flex items-center space-x-2">
+                                <label class="text-[10px] font-bold text-gray-500 uppercase">Fim (t)</label>
+                                <input type="number" min="0" :max="scenarioA.term" v-model.number="draftFilterA.tEnd" class="w-16 text-xs border rounded p-1">
+                            </div>
+                            <div v-show="activeTab === 'scheduleB'" class="flex items-center space-x-2">
+                                <label class="text-[10px] font-bold text-gray-500 uppercase">Início (t)</label>
+                                <input type="number" min="0" :max="scenarioB.term" v-model.number="draftFilterB.tStart" class="w-16 text-xs border rounded p-1">
+                            </div>
+                            <div v-show="activeTab === 'scheduleB'" class="flex items-center space-x-2">
+                                <label class="text-[10px] font-bold text-gray-500 uppercase">Fim (t)</label>
+                                <input type="number" min="0" :max="scenarioB.term" v-model.number="draftFilterB.tEnd" class="w-16 text-xs border rounded p-1">
+                            </div>
+                            
+                            <div class="flex items-center space-x-2 border-l border-gray-300 pl-3">
+                                <button @click="applyFilter(activeTab === 'scheduleA' ? 'A' : 'B')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-1.5 px-3 rounded transition shadow-sm">Aplicar</button>
+                                <button @click="clearFilter(activeTab === 'scheduleA' ? 'A' : 'B')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold py-1.5 px-3 rounded transition shadow-sm">Limpar</button>
+                            </div>
+
+                            <button 
+                                @click="exportToCSV(activeTab === 'scheduleA' ? 'A' : 'B', computedScheduleBase, computedApplied)"
+                                class="bg-gray-800 hover:bg-black text-white text-xs font-bold py-1.5 px-4 rounded flex items-center space-x-2 transition shadow-md ml-auto"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                <span>Exportar CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Painel Resumo (Período Filtrado) -->
+                    <div v-if="filteredSchedule" class="mb-6 border border-slate-200 rounded-lg bg-slate-50 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1" :class="activeTab === 'scheduleA' ? 'bg-blue-600' : 'bg-green-600'"></div>
+                        <div class="p-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-1">
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">t</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">
+                                    {{ scheduleSummaryByColumns.linhas > 0 ? `t = ${computedApplied.tStart}..${computedApplied.tEnd} | linhas: ${scheduleSummaryByColumns.linhas}` : 'linhas: 0' }}
+                                </span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">S. Inicial</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.saldoInicial !== null ? formatCurrency(scheduleSummaryByColumns.saldoInicial) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Juros Calc.</span>
+                                <span class="text-xs font-semibold text-red-600 mt-1">{{ scheduleSummaryByColumns.jurosCalc !== null ? formatCurrency(scheduleSummaryByColumns.jurosCalc) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Juros Pago</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.jurosPago !== null ? formatCurrency(scheduleSummaryByColumns.jurosPago) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Juros Acum.</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.jurosAcum !== null ? formatCurrency(scheduleSummaryByColumns.jurosAcum) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Amort.</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.amortizacao !== null ? formatCurrency(scheduleSummaryByColumns.amortizacao) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Pagamento</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.pagamento !== null ? formatCurrency(scheduleSummaryByColumns.pagamento) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">S. Final</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.saldoFinal !== null ? formatCurrency(scheduleSummaryByColumns.saldoFinal) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Custos CET</span>
+                                <span class="text-xs font-semibold text-blue-700 mt-1">{{ scheduleSummaryByColumns.custosCET !== null ? formatCurrency(scheduleSummaryByColumns.custosCET) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Custos Econ</span>
+                                <span class="text-xs font-semibold text-amber-700 mt-1">{{ scheduleSummaryByColumns.custosEcon !== null ? formatCurrency(scheduleSummaryByColumns.custosEcon) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Fluxo CET</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.fluxoCET !== null ? formatCurrency(scheduleSummaryByColumns.fluxoCET) : '-' }}</span>
+                            </div>
+                            <div class="bg-white p-2 rounded-md shadow-sm border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[10px] text-gray-500 uppercase font-bold leading-tight">Fluxo Econ</span>
+                                <span class="text-xs font-semibold text-slate-800 mt-1">{{ scheduleSummaryByColumns.fluxoEcon !== null ? formatCurrency(scheduleSummaryByColumns.fluxoEcon) : '-' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border rounded-xl shadow-inner bg-gray-50 max-h-[600px] overflow-y-auto">
+                        <table class="w-full text-[10px] text-left border-collapse">
+                            <thead class="sticky top-0 bg-gray-800 text-white shadow-md z-10">
+                                <tr>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>t</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info t" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-0 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Período do cronograma (mensal regular). t=0 é a contratação/desembolso; t=1..N são os meses do contrato.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>S. Inicial</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Saldo Inicial" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Saldo devedor no início do período t (antes de juros do mês e pagamentos do mês).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Juros Calc.</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Juros Calculados" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Juros calculados do período: Juros_Calculado[t] = S. Inicial × taxa_total_am.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Juros Pago</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Juros Pago" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Juros efetivamente pagos em caixa no período. Pode ser 0 na carência (dependendo da regra) ou no balloon com juros no vencimento.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Juros Acum.</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Juros Acumulado" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Juros acumulados na carência do tipo 'Não (1ª parcela)' e pagos de uma vez no primeiro período pós-carência (t = k+1).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Amort.</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Amortização" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Amortização do principal no período (parte do pagamento que reduz o saldo devedor).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Pagamento</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Pagamento" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Pagamento do contrato no período (sem custos 'à parte'): Juros Pago + Amortização + (Juros Acum., se houver).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>S. Final</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Saldo Final" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Saldo devedor ao final do período, após capitalizações e amortização. Deve virar o saldo inicial do próximo mês.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 text-blue-300 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Custos CET</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Custos CET" class="text-blue-400 hover:text-blue-100 focus:outline-none focus:text-blue-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Custos 'à parte' do período marcados como 'Entra no CET = Sim'.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 text-yellow-300 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Custos Econ</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Custos Econ" class="text-yellow-500 hover:text-yellow-100 focus:outline-none focus:text-yellow-100 rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full right-0 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Todos os custos 'à parte' do período (entram e não entram no CET).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 border-r border-gray-700 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Fluxo CET</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Fluxo CET" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full right-0 mt-2 hidden group-hover:block group-focus-within:block w-56 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Fluxo do tomador usado no cálculo do CET (IRR): entrada positiva no t=0 e saídas negativas nos demais períodos, considerando Pagamento + Custos CET.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th class="p-2 whitespace-nowrap">
+                                        <div class="flex items-center justify-between">
+                                            <span>Fluxo Econ</span>
+                                            <div class="relative group ml-1">
+                                                <button type="button" aria-label="Info Fluxo Econ" class="text-gray-400 hover:text-white focus:outline-none focus:text-white rounded-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg></button>
+                                                <div role="tooltip" class="absolute top-full right-0 mt-2 hidden group-hover:block group-focus-within:block w-48 p-2 bg-gray-900 text-xs text-white rounded shadow-lg z-50 normal-case font-normal whitespace-normal text-left">
+                                                    Fluxo econômico do tomador: Pagamento + todos os custos 'à parte' (Custos Econ).
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr 
+                                    v-for="s in filteredSchedule" 
+                                    :key="s.t"
+                                    class="hover:bg-white transition"
+                                >
+                                    <td class="p-2 font-bold border-r bg-gray-100/50">{{ s.t }}</td>
+                                    <td class="p-2 border-r">{{ formatCurrency(s.saldoInicial) }}</td>
+                                    <td class="p-2 border-r text-red-600">{{ formatCurrency(s.jurosCalculado) }}</td>
+                                    <td class="p-2 border-r">{{ formatCurrency(s.jurosPago) }}</td>
+                                    <td class="p-2 border-r text-gray-500">{{ formatCurrency(s.jurosAcumuladoPago || 0) }}</td>
+                                    <td class="p-2 border-r">{{ formatCurrency(s.amortizacao) }}</td>
+                                    <td class="p-2 border-r font-bold">{{ formatCurrency(s.pagamento) }}</td>
+                                    <td class="p-2 border-r font-medium">{{ formatCurrency(s.saldoFinal) }}</td>
+                                    <td class="p-2 border-r text-blue-700 bg-blue-50/30">{{ formatCurrency(s.custosCET || 0) }}</td>
+                                    <td class="p-2 border-r text-yellow-700 bg-yellow-50/30">{{ formatCurrency(s.custosEcon || 0) }}</td>
+                                    <td class="p-2 border-r font-mono">{{ formatCurrency(s.fluxoCET) }}</td>
+                                    <td class="p-2 font-mono">{{ formatCurrency(s.fluxoEconomico) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-200 text-center p-6 text-sm text-gray-500 mt-12">
+            &copy; 2026 Simulador de Crédito - v1.0 <br>
+            <span class="text-xs">Nota: Cálculos baseados em meses de 30 dias. Valores informativos.</span>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp, reactive, ref, computed } = Vue
+
+        // --- Core Logic: CreditEngine ---
+        class CreditEngine {
+            static calculate(params) {
+                const {
+                    loanAmount, 
+                    interestRateRef = 0, 
+                    interestRateSpread = 0,
+                    term, 
+                    gracePeriod = 0, 
+                    amortizationSystem = 'PRICE', 
+                    gracePeriodInterest = 'PAID', 
+                    costs = [],
+                    freqInterest = 'MONTHLY' // MONTHLY, MATURITY (ignored for PRICE/SAC in V1)
+                } = params;
+
+                // Robust Validation for V1
+                if (loanAmount === undefined || loanAmount === null || isNaN(loanAmount) || loanAmount < 0) return null;
+                if (!term || term < 1) return null;
+                if (gracePeriod > term) return null;
+
+                // Rate Breakdown Logic
+                // Total Rate = Ref + Spread
+                const rateTotalVal = (interestRateRef || 0) + (interestRateSpread || 0);
+                const i = rateTotalVal / 100;
+                
+                const N = parseInt(term);
+                const k = parseInt(gracePeriod);
+                
+                // Costs & P0 Logic
+                let CF0 = 0; 
+                let CD0 = 0; 
+                const costsPartCET = new Array(N + 1).fill(0);
+                const costsPartEcon = new Array(N + 1).fill(0);
+
+                costs.forEach(cost => {
+                    const value = parseFloat(cost.value) || 0;
+                    if (value === 0) return;
+                    if (cost.type === 'FINANCED' && cost.recurrence === 'ONCE') CF0 += value;
+                    else if (cost.type === 'DISCOUNTED' && cost.recurrence === 'ONCE') CD0 += value;
+                    else if (cost.type === 'UPFRONT') CreditEngine.distributeCost(cost, value, N, costsPartCET, costsPartEcon);
+                });
+
+                // P0 calculation: VL + Discounted Costs + Financed Costs
+                const P0 = loanAmount + CD0 + CF0;
+                
+                const schedule = [];
+                let currentBalance = P0;
+
+                // Initial State (t=0)
+                schedule.push({
+                    t: 0, saldoInicial: 0, jurosCalculado: 0, jurosPago: 0, amortizacao: 0, pagamento: 0, saldoFinal: P0,
+                    custosCET: costsPartCET[0] || 0,
+                    custosEcon: costsPartEcon[0] || 0,
+                    fluxoCET: loanAmount - costsPartCET[0], 
+                    fluxoEconomico: loanAmount - costsPartEcon[0]
+                });
+
+                let accumulatedGraceInterest = 0; // For 'ACCUMULATED' grace option
+
+                for (let t = 1; t <= N; t++) {
+                    const saldoInicial = currentBalance;
+                    const jurosCalculado = saldoInicial * i;
+                    
+                    let jurosPago = 0;
+                    let amortizacao = 0;
+                    let principalCapitalizado = 0;
+                    let jurosAcumuladoPagamento = 0;
+                    const isGracePeriod = t <= k;
+
+                    // --- 1. Amortization & Interest Logic ---
+                    if (isGracePeriod) {
+                        amortizacao = 0;
+                        if (gracePeriodInterest === 'PAID') {
+                            jurosPago = jurosCalculado;
+                        } else if (gracePeriodInterest === 'ACCUMULATED') {
+                            jurosPago = 0; 
+                            accumulatedGraceInterest += jurosCalculado; 
+                        } else if (gracePeriodInterest === 'CAPITALIZED') { 
+                            jurosPago = 0; 
+                            principalCapitalizado = jurosCalculado; 
+                        }
+                    } else {
+                        // Amortization Phase
+                        const remainingTerm = N - (t - 1);
+                        
+                        // Sistema Amortização
+                        if (amortizationSystem === 'PRICE') {
+                            // Standard PRICE (Monthly)
+                            const pmt = CreditEngine.calculatePMT(saldoInicial, i, remainingTerm);
+                            jurosPago = jurosCalculado;
+                            amortizacao = pmt - jurosPago;
+                            if (t === N || Math.abs(saldoInicial - amortizacao) < 0.01) amortizacao = saldoInicial;
+                            
+                        } else if (amortizationSystem === 'SAC') {
+                             // Standard SAC (Monthly)
+                             amortizacao = saldoInicial / remainingTerm;
+                             if (t === N) amortizacao = saldoInicial;
+                             jurosPago = jurosCalculado;
+
+                        } else if (amortizationSystem === 'BALLOON') {
+                            // Balloon Interest Logic: Monthly vs Maturity
+                            if (freqInterest === 'MATURITY') {
+                                principalCapitalizado = jurosCalculado;
+                                jurosPago = 0;
+                                // Principal + Capitalized Interest at the end
+                                if (t === N) {
+                                    amortizacao = saldoInicial + principalCapitalizado;
+                                } else {
+                                    amortizacao = 0;
+                                }
+                            } else {
+                                // Default Monthly Interest
+                                jurosPago = jurosCalculado;
+                                // Principal only at end
+                                amortizacao = (t === N) ? saldoInicial : 0;
+                            }
+                        }
+                    }
+                    
+                    // --- 2. Grace Period 'Accumulated' Payment Trigger ---
+                    // If we just exited grace period (t = k+1) AND logic was Accumulated
+                    if (t === k + 1 && gracePeriodInterest === 'ACCUMULATED') {
+                        jurosAcumuladoPagamento = accumulatedGraceInterest;
+                    }
+                    
+                    // Total Payment
+                    const pagamentoTotal = amortizacao + jurosPago + jurosAcumuladoPagamento;
+                    
+                    // Balance Update
+                    const saldoFinal = saldoInicial + principalCapitalizado - amortizacao;
+                    currentBalance = saldoFinal;
+                    
+                    // Fluxos
+                    const totalSaidaCaixa = -pagamentoTotal;
+                    schedule.push({
+                        t, saldoInicial, jurosCalculado, jurosPago, jurosAcumuladoPago: jurosAcumuladoPagamento, amortizacao, pagamento: pagamentoTotal, saldoFinal: Math.abs(saldoFinal) < 0.01 ? 0 : saldoFinal,
+                        custosCET: costsPartCET[t] || 0,
+                        custosEcon: costsPartEcon[t] || 0,
+                        fluxoCET: totalSaidaCaixa - costsPartCET[t],
+                        fluxoEconomico: totalSaidaCaixa - costsPartEcon[t]
+                    });
+                }
+
+                // --- 3. Results ---
+                const cashFlowCET = schedule.map(s => s.fluxoCET);
+                const cetMonthly = CreditEngine.calculateIRR(cashFlowCET); 
+                const cetAnnual = cetMonthly !== null ? (Math.pow(1 + cetMonthly, 12) - 1) * 100 : 0;
+                
+                // FIX: Total Interest = Incurred Interest (Calculated), not just Paid Interest
+                const totalJurosIncorrido = schedule.reduce((sum, item) => sum + (item.jurosCalculado || 0), 0);
+                const totalJurosPagoCaixa = schedule.reduce((sum, item) => sum + (item.jurosPago || 0) + (item.jurosAcumuladoPago || 0), 0);
+                
+                const somaParcelas = schedule.reduce((sum, item) => sum + item.pagamento, 0);
+
+                let totalSaidasReais = costsPartEcon[0] || 0;
+                for(let t=1; t<=N; t++) totalSaidasReais += schedule[t].pagamento + (costsPartEcon[t] || 0);
+                const custoTotalEconomico = totalSaidasReais - loanAmount;
+
+                // Helper Rates (Annualized)
+                // Rate Ref Annual = (1+i_ref)^12 -1
+                const rateRefYear = (Math.pow(1 + (interestRateRef/100), 12) - 1) * 100;
+                const rateSpreadYear = (Math.pow(1 + (interestRateSpread/100), 12) - 1) * 100;
+                const rateTotalYear = (Math.pow(1 + (rateTotalVal/100), 12) - 1) * 100;
+
+                return {
+                    schedule,
+                    summary: {
+                        cetMonthly: cetMonthly !== null ? cetMonthly * 100 : null,
+                        cetAnnual,
+                        totalInterest: totalJurosIncorrido, // Corrected to Incurred
+                        totalInterestCashPaid: totalJurosPagoCaixa, // New metric
+                        totalPayment: somaParcelas,
+                        economicCost: custoTotalEconomico,
+                        financedAmount: P0,
+                        avgPayment: (somaParcelas / N),
+                        avgPaymentNonZero: schedule.filter(s => s.pagamento > 0).length > 0 ? (somaParcelas / schedule.filter(s => s.pagamento > 0).length) : 0,
+
+                        // Rate Breakdown
+                        rateRefMonth: interestRateRef, rateRefYear,
+                        rateSpreadMonth: interestRateSpread, rateSpreadYear,
+                        rateTotalMonth: rateTotalVal, rateTotalYear
+                    }
+                };
+            }
+
+            // --- Helpers ---
+            static distributeCost(cost, value, N, arrCET, arrEcon) {
+                const times = [];
+                if (cost.recurrence === 'ONCE') times.push(0); 
+                else if (cost.recurrence === 'MONTHLY') for(let t=1; t<=N; t++) times.push(t);
+                else if (cost.recurrence === 'ANNUAL') for(let t=1; t<=N; t+=12) times.push(t);
+                
+                times.forEach(t => {
+                    if (t <= N) {
+                        arrEcon[t] = (arrEcon[t] || 0) + value;
+                        if (cost.includeInCET) arrCET[t] = (arrCET[t] || 0) + value;
+                    }
+                });
+            }
+            
+            static calculatePMT(principal, rate, n) {
+                if (rate === 0) return principal / n;
+                return principal * (rate * Math.pow(1 + rate, n)) / (Math.pow(1 + rate, n) - 1);
+            }
+            
+            static calculateIRR(values, guess = 0.01) {
+                const maxIter = 100; const tol = 1e-6; let r = guess;
+                for (let i = 0; i < maxIter; i++) {
+                    let npv = 0; let d_npv = 0;
+                    for (let t = 0; t < values.length; t++) {
+                        const val = values[t]; const div = Math.pow(1 + r, t);
+                        npv += val / div; d_npv -= (t * val) / (div * (1 + r));
+                    }
+                    if (Math.abs(npv) < tol) return r;
+                    if (Math.abs(d_npv) < 1e-9) return null; 
+                    r = r - npv / d_npv;
+                }
+                return null;
+            }
+        }
+
+        // --- Vue Logic ---
+        createApp({
+            setup() {
+                // Initialize State with Enhanced Default Values for Testing coverage
+                
+                // Scenario A: Conventional Baseline
+                const scenarioA = reactive({
+                    modality: 'Crédito Pessoal', indexer: 'Pré',
+                    loanAmount: 100000, 
+                    interestRateRef: 0.85, interestRateSpread: 0.55,
+                    term: 24, gracePeriod: 0,
+                    amortizationSystem: 'PRICE', gracePeriodInterest: 'PAID',
+                    freqPrincipal: 'MONTHLY', freqInterest: 'MONTHLY',
+                    dateContract: '2026-02-12', dateFirstPayment: '2026-03-12', dateMaturity: '2028-02-12',
+                    costs: [
+                        { name: 'IOF', value: 0, type: 'FINANCED', recurrence: 'ONCE', includeInCET: true },
+                        { name: 'TAC', value: 1500, type: 'DISCOUNTED', recurrence: 'ONCE', includeInCET: true }, // Discounted test
+                        { name: 'Seguro', value: 50, type: 'UPFRONT', recurrence: 'MONTHLY', includeInCET: false }, // Econ Cost test
+                        { name: 'Outro', value: 0, type: 'UPFRONT', recurrence: 'ONCE', includeInCET: false }
+                    ]
+                })
+
+                // Scenario B: Complex / Balloon / Capitalized
+                const scenarioB = reactive({
+                    modality: 'Capital de Giro', indexer: 'CDI',
+                    loanAmount: 100000, 
+                    interestRateRef: 0.90, interestRateSpread: 0.70,
+                    term: 36, gracePeriod: 6,
+                    amortizationSystem: 'BALLOON', gracePeriodInterest: 'CAPITALIZED',
+                    freqPrincipal: 'MATURITY', freqInterest: 'MATURITY', // Bullet Logic
+                    dateContract: '2026-02-12', dateFirstPayment: '2026-09-12', dateMaturity: '2029-02-12',
+                    costs: [
+                        { name: 'IOF', value: 3000, type: 'FINANCED', recurrence: 'ONCE', includeInCET: true }, // Financed test
+                        { name: 'TAC', value: 0, type: 'DISCOUNTED', recurrence: 'ONCE', includeInCET: true },
+                        { name: 'Seguro', value: 0, type: 'UPFRONT', recurrence: 'MONTHLY', includeInCET: false },
+                        { name: 'Anuidade', value: 500, type: 'UPFRONT', recurrence: 'ANNUAL', includeInCET: false } // Annual recurrence test
+                    ]
+                })
+
+                const resultA = ref(null);
+                const resultB = ref(null);
+                const hasResults = ref(false);
+                const activeTab = ref('summary'); // 'summary', 'scheduleA', 'scheduleB'
+
+                const draftFilterA = reactive({ tStart: 0, tEnd: 0 });
+                const draftFilterB = reactive({ tStart: 0, tEnd: 0 });
+                const appliedFilterA = reactive({ tStart: 0, tEnd: 0 });
+                const appliedFilterB = reactive({ tStart: 0, tEnd: 0 });
+
+                const clampAndFixRange = (draft, maxN) => {
+                    let start = Math.max(0, draft.tStart);
+                    let end = Math.min(maxN, draft.tEnd);
+                    if (start > end) { start = end; end = start; }
+                    return { tStart: start, tEnd: end };
+                };
+
+                const applyFilter = (which) => {
+                    if (which === 'A') {
+                        const fixed = clampAndFixRange(draftFilterA, scenarioA.term);
+                        draftFilterA.tStart = fixed.tStart; draftFilterA.tEnd = fixed.tEnd;
+                        appliedFilterA.tStart = fixed.tStart; appliedFilterA.tEnd = fixed.tEnd;
+                    } else {
+                        const fixed = clampAndFixRange(draftFilterB, scenarioB.term);
+                        draftFilterB.tStart = fixed.tStart; draftFilterB.tEnd = fixed.tEnd;
+                        appliedFilterB.tStart = fixed.tStart; appliedFilterB.tEnd = fixed.tEnd;
+                    }
+                };
+
+                const clearFilter = (which) => {
+                    if (which === 'A') {
+                        draftFilterA.tStart = 0; draftFilterA.tEnd = scenarioA.term;
+                        appliedFilterA.tStart = 0; appliedFilterA.tEnd = scenarioA.term;
+                    } else {
+                        draftFilterB.tStart = 0; draftFilterB.tEnd = scenarioB.term;
+                        appliedFilterB.tStart = 0; appliedFilterB.tEnd = scenarioB.term;
+                    }
+                };
+
+                const computedScheduleBase = computed(() => activeTab.value === 'scheduleA' ? resultA.value?.schedule : resultB.value?.schedule);
+                const computedApplied = computed(() => activeTab.value === 'scheduleA' ? appliedFilterA : appliedFilterB);
+
+                const filteredSchedule = computed(() => {
+                    const arr = computedScheduleBase.value;
+                    if (!arr) return [];
+                    return arr.filter(s => s.t >= computedApplied.value.tStart && s.t <= computedApplied.value.tEnd);
+                });
+
+                const scheduleSummaryByColumns = computed(() => {
+                    const arr = filteredSchedule.value;
+                    if (!arr || arr.length === 0) {
+                        return {
+                            linhas: 0,
+                            saldoInicial: null, jurosCalc: null, jurosPago: null, jurosAcum: null, amortizacao: null, pagamento: null,
+                            saldoFinal: null, custosCET: null, custosEcon: null, fluxoCET: null, fluxoEcon: null
+                        };
+                    }
+
+                    let jurosCalc = 0, jurosPago = 0, jurosAcum = 0, amortizacao = 0, pagamento = 0;
+                    let custosCET = 0, custosEcon = 0, fluxoCET = 0, fluxoEcon = 0;
+                    
+                    arr.forEach(s => {
+                        if (s.t >= 1) {
+                            jurosCalc += s.jurosCalculado;
+                            jurosPago += s.jurosPago;
+                            jurosAcum += (s.jurosAcumuladoPago || 0);
+                            amortizacao += s.amortizacao;
+                            pagamento += s.pagamento;
+                        }
+                        custosCET += (s.custosCET || 0);
+                        custosEcon += (s.custosEcon || 0);
+                        fluxoCET += s.fluxoCET;
+                        fluxoEcon += s.fluxoEconomico;
+                    });
+
+                    return {
+                        linhas: arr.length,
+                        saldoInicial: arr[0].saldoInicial,
+                        jurosCalc, jurosPago, jurosAcum, amortizacao, pagamento,
+                        saldoFinal: arr[arr.length - 1].saldoFinal,
+                        custosCET, custosEcon, fluxoCET, fluxoEcon
+                    };
+                });
+
+                const validateCost = (cost) => {
+                    // Rule: If Type is FINANCED or DISCOUNTED, Recurrence MUST be ONCE
+                    if (cost.type === 'FINANCED' || cost.type === 'DISCOUNTED') {
+                        cost.recurrence = 'ONCE';
+                    }
+                }
+                
+                const hasFrequencyWarning = (scen) => {
+                    // Check logic for Warning UI
+                    if (scen.amortizationSystem !== 'BALLOON') {
+                        if (scen.freqPrincipal !== 'MONTHLY' || scen.freqInterest !== 'MONTHLY') return true;
+                    }
+                    if (scen.amortizationSystem === 'BALLOON') {
+                         if (['QUARTERLY', 'SEMIANNUAL'].includes(scen.freqInterest)) return true;
+                         if (['QUARTERLY', 'SEMIANNUAL'].includes(scen.freqPrincipal)) return true;
+                    }
+                    return false;
+                }
+
+                // Normalization helper (Pure logic)
+                const normalizeScenario = (scen) => {
+                    // Ensure consistency before calculation
+                    if (scen.amortizationSystem === 'PRICE' || scen.amortizationSystem === 'SAC') {
+                        scen.freqPrincipal = 'MONTHLY';
+                        scen.freqInterest = 'MONTHLY';
+                    } else if (scen.amortizationSystem === 'BALLOON') {
+                        // Allow MONTHLY or MATURITY. Convert others to MONTHLY defaults for V1 calculation safety.
+                        if (['QUARTERLY', 'SEMIANNUAL'].includes(scen.freqPrincipal)) scen.freqPrincipal = 'MONTHLY';
+                        if (['QUARTERLY', 'SEMIANNUAL'].includes(scen.freqInterest)) scen.freqInterest = 'MONTHLY';
+                    }
+                }
+
+                const calculateAll = () => {
+                    // 1. Auto-adjust frequencies for correctness
+                    normalizeScenario(scenarioA);
+                    normalizeScenario(scenarioB);
+
+                    // 2. Calculate
+                    resultA.value = CreditEngine.calculate(scenarioA);
+                    resultB.value = CreditEngine.calculate(scenarioB);
+                    hasResults.value = true;
+
+                    // Initialize Filters
+                    if (resultA.value) clearFilter('A');
+                    if (resultB.value) clearFilter('B');
+                    
+                    // Smooth scroll to results
+                    setTimeout(() => {
+                        const el = document.getElementById('results');
+                        if(el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                }
+
+                const exportToCSV = (scenarioLabel, schedule, filter) => {
+                    if (!schedule) return;
+                    
+                    const filtered = schedule.filter(s => s.t >= filter.tStart && s.t <= filter.tEnd);
+                    
+                    // Header
+                    const headers = ["t", "Saldo Inicial", "Juros Calc.", "Juros Pago", "Juros Acum. Pago", "Amortização", "Pagamento", "Saldo Final", "Custos CET", "Custos Econ.", "Fluxo CET", "Fluxo Econ."];
+                    
+                    // Rows
+                    const rows = filtered.map(s => [
+                        s.t,
+                        s.saldoInicial.toFixed(2).replace('.', ','),
+                        s.jurosCalculado.toFixed(2).replace('.', ','),
+                        s.jurosPago.toFixed(2).replace('.', ','),
+                        (s.jurosAcumuladoPago || 0).toFixed(2).replace('.', ','),
+                        s.amortizacao.toFixed(2).replace('.', ','),
+                        s.pagamento.toFixed(2).replace('.', ','),
+                        s.saldoFinal.toFixed(2).replace('.', ','),
+                        (s.custosCET || 0).toFixed(2).replace('.', ','),
+                        (s.custosEcon || 0).toFixed(2).replace('.', ','),
+                        s.fluxoCET.toFixed(2).replace('.', ','),
+                        s.fluxoEconomico.toFixed(2).replace('.', ',')
+                    ]);
+                    
+                    let csvContent = "data:text/csv;charset=utf-8," 
+                        + headers.join(";") + "\n"
+                        + rows.map(e => e.join(";")).join("\n");
+                    
+                    const encodedUri = encodeURI(csvContent);
+                    const link = document.createElement("a");
+                    link.setAttribute("href", encodedUri);
+                    link.setAttribute("download", `cronograma_cenario_${scenarioLabel}.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+
+                // Formatters
+                const formatCurrency = (val) => {
+                    if (val === undefined || val === null || isNaN(val)) return '-';
+                    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+                }
+                const formatRate = (val) => {
+                    if (val === undefined || val === null || isNaN(val)) return '-';
+                    return val.toFixed(4) + '%';
+                }
+                const formatPercent = (val) => {
+                    if (val === undefined || val === null || isNaN(val)) return '-';
+                    return val.toFixed(2) + '%';
+                }
+                const formatDate = (val) => {
+                    if(!val) return '-';
+                    const [y, m, d] = val.split('-');
+                    return `${d}/${m}/${y}`;
+                }
+                const mapFreq = (val) => {
+                    const map = {
+                        'MONTHLY': 'Mensal',
+                        'QUARTERLY': 'Trimestral',
+                        'SEMIANNUAL': 'Semestral',
+                        'MATURITY': 'No Vencimento'
+                    };
+                    return map[val] || val;
+                }
+
+                return {
+                    scenarioA, scenarioB,
+                    resultA, resultB, hasResults,
+                    activeTab, draftFilterA, draftFilterB, appliedFilterA, appliedFilterB,
+                    computedScheduleBase, computedApplied, filteredSchedule, scheduleSummaryByColumns,
+                    applyFilter, clearFilter,
+                    calculateAll, validateCost, hasFrequencyWarning, exportToCSV,
+                    formatCurrency, formatRate, formatPercent, formatDate, mapFreq
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
